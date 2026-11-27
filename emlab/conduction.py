@@ -215,17 +215,6 @@ def face_powers(v, sigma, grid):
     return p_r, p_z
 
 
-def _cell_powers(v, sigma, grid):
-    """Split each face's energy between its neighboring cells."""
-    p_r, p_z = face_powers(v, sigma, grid)
-    cell = np.zeros_like(v, dtype=float)
-    cell[:-1, :] += 0.5 * p_r
-    cell[1:, :] += 0.5 * p_r
-    cell[:, :-1] += 0.5 * p_z
-    cell[:, 1:] += 0.5 * p_z
-    return cell
-
-
 def power_density(v, sigma, grid, settings: AblationSettings = None):
     """(nr, nz) table of p = sigma |E|^2 in W/m^3.
 
@@ -241,7 +230,13 @@ def power_density(v, sigma, grid, settings: AblationSettings = None):
            out[electrode_mask(grid, settings)] = 0.0
         7. return out
     """
-    density = _cell_powers(v, sigma, grid) / grid["volume"]
+    p_r, p_z = face_powers(v, sigma, grid)
+    cell = np.zeros_like(v, dtype=float)
+    cell[:-1, :] += 0.5 * p_r
+    cell[1:, :] += 0.5 * p_r
+    cell[:, :-1] += 0.5 * p_z
+    cell[:, 1:] += 0.5 * p_z
+    density = cell / grid["volume"]
     density[electrode_mask(grid, settings)] = 0.0
     return density
 
@@ -249,13 +244,18 @@ def power_density(v, sigma, grid, settings: AblationSettings = None):
 def total_power(v, sigma, grid, region=None):
     """Total dissipated power, W.
 
-    Sum the network's face powers before masking the electrode for plotting.
-    A regional total uses the half-face shares of the cells in that region.
+    Multiply power_density by grid["volume"] and sum.  If region (a boolean
+    table) is given, sum only those cells:  np.sum(p[region] * vol[region]).
     """
+    p_r, p_z = face_powers(v, sigma, grid)
     if region is None:
-        p_r, p_z = face_powers(v, sigma, grid)
         return float(np.sum(p_r) + np.sum(p_z))
-    return float(np.sum(_cell_powers(v, sigma, grid)[region]))
+    cell = np.zeros_like(v, dtype=float)
+    cell[:-1, :] += 0.5 * p_r
+    cell[1:, :] += 0.5 * p_r
+    cell[:, :-1] += 0.5 * p_z
+    cell[:, 1:] += 0.5 * p_z
+    return float(np.sum(cell[region]))
 
 
 def electrode_current(v, sigma, grid, settings: AblationSettings = None):
@@ -285,9 +285,9 @@ def power_fraction_myocardium(v, sigma, grid):
     RECIPE  power_density, then sum over cells with grid["Z"] < 0 and divide by
     the sum over all cells.
     """
-    cell_power = _cell_powers(v, sigma, grid)
-    delivered_power = np.sum(cell_power)
-    return float(np.sum(cell_power[grid["Z"] < 0.0]) / delivered_power) if delivered_power else 0.0
+    delivered_power = total_power(v, sigma, grid)
+    tissue_power = total_power(v, sigma, grid, region=grid["Z"] < 0.0)
+    return tissue_power / delivered_power if delivered_power else 0.0
 
 
 def lesion_volume(v, sigma, grid, settings: AblationSettings = None):

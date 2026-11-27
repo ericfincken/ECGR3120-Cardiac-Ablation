@@ -1,4 +1,4 @@
-"""MILESTONE 1 — the navigation field.
+"""MILESTONE 1 — the navigation field.  YOUR WORK.
 
 Author: John Eric Fincken
 

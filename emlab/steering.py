@@ -1,4 +1,4 @@
-"""MILESTONE 2 — force and torque on the tip magnet.
+"""MILESTONE 2 — force and torque on the tip magnet.  YOUR WORK.
 
 Author: John Eric Fincken
 
@@ -12,6 +12,7 @@ dipole formula.  Everything here is short; the longest function is six lines.
 import numpy as np
 from scipy.optimize import brentq
 
+from . import constants as C
 from .geometry import TipMagnet, Catheter
 from .magnetostatics import loop_segments
 
