@@ -1,6 +1,6 @@
 """MILESTONE 2 — force and torque on the tip magnet.  YOUR WORK.
 
-Author: John Eric Fincken
+Authors: John Eric Fincken and Jason Marshall
 
 The magnet is treated as an equivalent current loop so that force and torque
 come from the two integrals taught in Section 5-1 rather than from a quoted

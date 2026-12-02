@@ -1,6 +1,6 @@
 """MILESTONE 4 — current in tissue.  YOUR WORK, with the linear algebra provided.
 
-Author: John Eric Fincken
+Authors: John Eric Fincken and Jason Marshall
 
 We solve  div(sigma grad V) = 0  on an (r, z) grid, which is legal because
 everything is symmetric about the catheter axis: nothing depends on the angle

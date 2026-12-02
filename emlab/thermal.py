@@ -1,6 +1,6 @@
 """MILESTONE 3 — what the field costs.  YOUR WORK.
 
-Author: John Eric Fincken
+Authors: John Eric Fincken and Jason Marshall
 
 Short functions, one trap.  The field is set by the ampere-turns N*I, but each
 turn carries only I, and heating goes as the square of what flows in the
